@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Лабораторна робота №4</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 0;">Дерево рішень</h3>
+    <a href="{{ url_for('lab4.statistics') }}" class="btn" style="text-decoration: none;">Загальна статистика
+        варіантів</a>
+</div>
+
+<div class="card">
+    <h4>Завантаження даних (lab4.txt)</h4>
+    <form action="{{ url_for('lab4.upload') }}" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".txt" required>
+        <button type="submit" class="btn">Завантажити</button>
+    </form>
+</div>
+
+{% if variants %}
+<div class="card">
+    <h4>Вибір варіанту</h4>
+    <form action="{{ url_for('lab4.index') }}" method="post">
+        <select name="variant" required>
+            <option value="" disabled {% if not selected_variant %}selected{% endif %}>Оберіть варіант</option>
+            {% for v in variants %}
+            <option value="{{ v }}" {% if selected_variant==v %}selected{% endif %}>Варіант {{ v }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Розрахувати</button>
+    </form>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <h4>Результати розрахунків</h4>
+
+    <div class="input-data-box">
+        <h5>Вхідні параметри:</h5>
+        <p>
+            M1={{ result.input_data.M1 }}, D1={{ result.input_data.D1 }}, P1={{ result.input_data.P1 }}, D2={{
+            result.input_data.D2 }}, P2={{ result.input_data.P2 }}<br>
+            M2={{ result.input_data.M2 }}, D1'={{ result.input_data.D1_b }}, P1'={{ result.input_data.P1_b }}, D2'={{
+            result.input_data.D2_b }}, P2'={{ result.input_data.P2_b }}<br>
+            P3={{ result.input_data.P3 }}, P4={{ result.input_data.P4 }}, P1''={{ result.input_data.P1_c }}, P2''={{
+            result.input_data.P2_c }}
+        </p>
+    </div>
+
+    <div class="summary-title">Таблиці 1. Таблиця з результатами</div>
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th>Варіант рішення</th>
+                <th>Очікуваний дохід, тис. дол</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr {% if result.best_option_name=='Побудувати великий завод' %}class="best-row" {% endif %}>
+                <td>А: Побудувати великий завод</td>
+                <td>{{ "%.2f"|format(result.exp_a) }}</td>
+            </tr>
+            <tr {% if result.best_option_name=='Побудувати маленький завод' %}class="best-row" {% endif %}>
+                <td>Б: Побудувати маленький завод</td>
+                <td>{{ "%.2f"|format(result.exp_b) }}</td>
+            </tr>
+            <tr {% if result.best_option_name=='Відкласти будівництво на 1 рік' %}class="best-row" {% endif %}>
+                <td>В: Відкласти будівництво на 1 рік</td>
+                <td>{{ "%.2f"|format(result.exp_v) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+
+
+    <h3>Детальні розрахунки</h3>
+    <div class="summary-box">
+        <ul class="steps-list">
+            {% for step in result.steps %}
+            <li><strong>{{ step.title }}:</strong> {{ step.calc }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="summary-box">
+        <p><strong>Найбільш ефективний варіант рішення:</strong> {{ result.best_option_name }}</p>
+    </div>
+
+    <h4>Дерево рішень</h4>
+    <div class="mermaid">
+        {{ result.mermaid_code | safe }}
+    </div>
+</div>
+{% endif %}
+
+<!-- Mermaid.js initialization -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+    mermaid.initialize({ startOnLoad: true });
+</script>
+
+{% endblock %}

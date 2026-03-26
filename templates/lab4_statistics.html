@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Лабораторна робота №4 - Статистика варіантів</h2>
+
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('lab4.index') }}" class="btn" style="text-decoration: none; padding: 10px 20px;">&larr; Назад до
+        лаб 4</a>
+</div>
+
+{% if results|length > 0 %}
+<div class="card">
+    <h3>Статистика для всіх завантажених варіантів</h3>
+
+    {% if chart_base64 %}
+    <div style="text-align: center; margin: 30px 0;">
+        <img src="{{ chart_base64 }}" alt="Statistics Chart"
+            style="max-width: 100%; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    </div>
+    {% endif %}
+
+    <h4>Детальні результати (всього {{ results|length }} варіантів)</h4>
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th>Варіант</th>
+                <th>exp_A <br>(Великий)</th>
+                <th>exp_Б <br>(Малий)</th>
+                <th>exp_В <br>(Відкласти)</th>
+                <th>Найбільш вигідне рішення</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td style="font-weight: bold; background: #fdfdfd;">Варіант {{ r.variant_number }}</td>
+                <td class="{% if r.best_option_name=='Побудувати великий завод' %}best-row{% endif %}">{{
+                    "%.2f"|format(r.exp_a) }}</td>
+                <td class="{% if r.best_option_name=='Побудувати маленький завод' %}best-row{% endif %}">{{
+                    "%.2f"|format(r.exp_b) }}</td>
+                <td class="{% if r.best_option_name=='Відкласти будівництво на 1 рік' %}best-row{% endif %}">{{
+                    "%.2f"|format(r.exp_v) }}</td>
+                <td style="font-weight: bold;">{{ r.best_option_name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="card">
+    <p>Жодного варіанту ще не завантажено. Поверніться назад та завантажте файл <code>lab4.txt</code> з інформацією про
+        варіанти.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Лабораторна робота №7</h2>
+<h3>Теорія ігор. Матричні ігри</h3>
+
+<div class="card">
+    <h4>Завантаження даних (lab7.txt)</h4>
+    <form action="{{ url_for('lab7.upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="file" accept=".txt" required>
+        <button type="submit" class="btn">Завантажити та розпарсити</button>
+    </form>
+</div>
+
+{% if variants %}
+<div class="card">
+    <h4>Вибір варіанту</h4>
+    <form method="post" action="{{ url_for('lab7.index') }}" class="variant-form">
+        <label for="variant">Оберіть варіант:</label>
+        <select name="variant" id="variant" required>
+            <option value="" disabled {% if not selected_variant %}selected{% endif %}>-- Виберіть варіант --</option>
+            {% for v in variants %}
+            <option value="{{ v }}" {% if selected_variant==v %}selected{% endif %}>Варіант {{ v }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Застосувати</button>
+    </form>
+</div>
+{% endif %}
+
+{% if matrix %}
+<div class="card">
+    <h4>Початкова платіжна матриця (Варіант {{ selected_variant }})</h4>
+    <table class="summary-table" style="width: auto; margin: 0 auto; text-align: center;">
+        <tbody>
+            {% for row in matrix %}
+            <tr>
+                {% for val in row %}
+                <td style="padding: 10px 20px;">{{ val }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <div class="summary-title">Зведена таблиця результатів гри</div>
+    <table class="summary-table" style="margin-bottom: 20px;">
+        <thead>
+            <tr>
+                <th>Тип розв'язку</th>
+                <th>Стратегія Гравець 1 (P)</th>
+                <th>Стратегія Гравець 2 (Q)</th>
+                <th>Ціна гри (V)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="best-row">
+                <td>{% if result.saddle_point %}Чисті стратегії (сідлова точка){% else %}Змішані стратегії{% endif %}
+                </td>
+                <td style="word-break: break-all;">[{{ result.p|join(', ') }}]</td>
+                <td style="word-break: break-all;">[{{ result.q|join(', ') }}]</td>
+                <td><strong>{{ result.v }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if not result.saddle_point %}
+    <h4 style="margin-top: 20px;">Спрощена платіжна матриця (після домінування рядків/стовпців)</h4>
+    <table class="summary-table" style="width: auto; margin: 0 auto; text-align: center; margin-bottom: 20px;">
+        <thead>
+            <tr>
+                <th></th>
+                {% for c in result.cols_rem %}
+                <th>B{{ c }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(result.simp_matrix|length) %}
+            <tr>
+                <th>A{{ result.rows_rem[i] }}</th>
+                {% for val in result.simp_matrix[i] %}
+                <td style="padding: 10px 20px;">{{ val }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="summary-box">
+        <h3>Детальний звіт покрокових розрахунків:</h3>
+        <p>Кроки знаходження сідлової точки, спрощення (викреслення за правилами домінування) матриці та вирішення
+            лінійними методами.</p>
+        <ul class="steps-list">
+            {% for step in result.steps %}
+            <li>✓ {{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

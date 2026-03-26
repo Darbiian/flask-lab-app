@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Лабораторна – Прийняття рішень{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h3>Завантаження варіантів</h3>
+
+    <form method="POST" action="{{ url_for('lab3.upload') }}" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit" class="btn">Завантажити файл</button>
+    </form>
+</div>
+
+
+<div class="card">
+    <h2>Вибір варіанту</h2>
+
+    <form method="POST">
+        <select name="variant" required>
+            <option value="">-- Оберіть варіант --</option>
+            {% for v in variants %}
+            <option value="{{ v }}" {% if selected_variant==v %}selected{% endif %}>
+                Варіант {{ v }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <div style="flex: 1;">
+                <label>Імовірність p1:</label>
+                <input type="number" step="0.01" min="0" max="1" name="p1" value="{{ p1 }}">
+            </div>
+            <div style="flex: 1;">
+                <label>Імовірність p2:</label>
+                <input type="number" step="0.01" min="0" max="1" name="p2" value="{{ p2 }}">
+            </div>
+            <div style="flex: 1;">
+                <label>Імовірність p3:</label>
+                <input type="number" step="0.01" min="0" max="1" name="p3" value="{{ p3 }}">
+            </div>
+        </div>
+
+        <div style="margin-top: 10px; margin-bottom: 15px;">
+            <label>Параметр α (Ходжа-Лемана):</label>
+            <input type="number" step="0.1" min="0" max="1" name="alpha" value="{{ alpha }}">
+        </div>
+
+        <button type="submit" class="btn">Розрахувати</button>
+    </form>
+</div>
+
+
+{% if matrix and result %}
+<div class="card">
+    <div class="summary-title">Таблиці 1. Таблиця з результатами</div>
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th rowspan="2">Можливі<br>альтернативні<br>рішення</th>
+                <th colspan="{{ matrix[0]|length }}">Можливі стани<br>зовнішнього<br>середовища</th>
+                <th colspan="3">Критерії</th>
+            </tr>
+            <tr>
+                {% for i in range(matrix[0]|length) %}
+                <th>{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] }}</th>
+                {% endfor %}
+                <th>Байєса-<br>Лапласа</th>
+                <th>Ходжа-<br>Лемана</th>
+                <th>Гермейєра</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in matrix %}
+            {% set row_index = loop.index0 %}
+            <tr>
+                <td>K{{ loop.index }}</td>
+                {% for cell in row %}
+                <td>{{ cell }}</td>
+                {% endfor %}
+                <td class="{% if result.best_bayes == row_index %}best-row{% endif %}">{{
+                    "%.2f"|format(result['bayes'][row_index]) }}</td>
+                <td class="{% if result.best_hodges == row_index %}best-row{% endif %}">{{
+                    "%.2f"|format(result['hodges'][row_index]) }}</td>
+                <td class="{% if result.best_germeier == row_index %}best-row{% endif %}">{{
+                    "%.2f"|format(result['germeier'][row_index]) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Детальні розрахунки</h3>
+
+    <div class="summary-box">
+        <h4 class="steps-header">Байєса-Лапласа</h4>
+        <div class="optimal-strategy">
+            Оптимальна стратегія: <span>K{{ result.best_bayes + 1 }}</span>
+        </div>
+        <ul class="steps-list">
+            {% for step in result.bayes_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="summary-box">
+        <h4 class="steps-header">Ходжа-Лемана</h4>
+        <div class="optimal-strategy">
+            Оптимальна стратегія: <span>K{{ result.best_hodges + 1 }}</span>
+        </div>
+        <ul class="steps-list">
+            {% for step in result.hodges_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="summary-box">
+        <h4 class="steps-header">Гермейєра</h4>
+        <div class="optimal-strategy">
+            Оптимальна стратегія: <span>K{{ result.best_germeier + 1 }}</span>
+        </div>
+        <ul class="steps-list">
+            {% for step in result.germeier_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% elif matrix %}
+<div class="card">
+    <h2>Матриця виграшів</h2>
+
+    <table class="matrix-table">
+        <tr>
+            <th></th>
+            <th>A</th>
+            <th>B</th>
+            <th>C</th>
+        </tr>
+
+        {% for row in matrix %}
+        <tr>
+            <th>K{{ loop.index }}</th>
+            {% for value in row %}
+            <td>{{ value }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

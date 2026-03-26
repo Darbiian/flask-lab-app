@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <h3>Завантажити файл з варіантами</h3>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit" class="btn">Завантажити</button>
+    </form>
+</div>
+
+{% if variants %}
+<div class="card">
+    <h3>Варіант</h3>
+    <form method="POST">
+        <select name="variant" required>
+            <option value="">-- Виберіть варіант --</option>
+            {% for key in variants|sort(attribute='|int') %}
+            <option value="{{ key }}">Variant {{ key }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Обчислити</button>
+    </form>
+</div>
+{% endif %}
+
+{% if results %}
+<div class="card">
+    <h3>Матриця відношення (варіант {{ selected_variant }})</h3>
+
+    <table class="matrix-table">
+        <tr>
+            <th></th>
+            {% for i in range(matrix|length) %}
+            <th>{{ i+1 }}</th>
+            {% endfor %}
+        </tr>
+
+        {% for i in range(matrix|length) %}
+        <tr>
+            <th>{{ i+1 }}</th>
+            {% for j in range(matrix|length) %}
+            <td class="{% if i == j %}diagonal{% endif %}">
+                {{ matrix[i][j] }}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+
+<div class="card">
+    <h3>Результати перевірки</h3>
+
+    <table>
+        <tr>
+            <th>Властивість</th>
+            <th>Результат</th>
+        </tr>
+        {% for key, value in results.items() %}
+        <tr>
+            <td>{{ key }}</td>
+            <td class="{{ 'yes' if value else 'no' }}">
+                {{ 'Так' if value else 'Ні' }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+
+{% endblock %}

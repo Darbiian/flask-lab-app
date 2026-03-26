@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Лабораторна робота №6</h2>
+<h3>Метод експертної оцінки</h3>
+
+<div class="card">
+    <h4>Завантаження даних (lab6.txt)</h4>
+    <form action="{{ url_for('lab6.upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="file" accept=".txt" required>
+        <button type="submit" class="btn">Завантажити та розпарсити</button>
+    </form>
+</div>
+
+{% if variants %}
+<div class="card">
+    <h4>Вибір варіанту (Мети)</h4>
+    <form method="post" action="{{ url_for('lab6.index') }}" class="variant-form">
+        <label for="variant">Оберіть варіант:</label>
+        <select name="variant" id="variant" required>
+            <option value="" disabled {% if not selected_variant %}selected{% endif %}>-- Виберіть варіант --</option>
+            {% for v in variants %}
+            <option value="{{ v }}" {% if selected_variant == v %}selected{% endif %}>Варіант {{ v }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Застосувати</button>
+    </form>
+</div>
+{% endif %}
+
+{% if data %}
+<div class="card" style="overflow-x: auto;">
+    <h4 style="color: var(--primary-color);">Мета оцінювання: {{ data.goal }}</h4>
+    <p><strong>Вхідні оцінки 5 експертів (від 1 до 10) та індивідуальні ваги параметрів</strong></p>
+    
+    {% for expert in data.experts %}
+    <h5 style="margin-top: 1.5rem;">Експерт {{ loop.index }}</h5>
+    <table class="summary-table" style="margin-bottom: 1rem;">
+        <thead>
+            <tr>
+                <th>Об'єкт (Альтернатива) \ Параметри</th>
+                {% for param in data.parameters %}
+                <th>{{ param }}<br><small>(Вага: {{ expert.weights[loop.index0] }})</small></th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(data.objects|length) %}
+            <tr>
+                <td><strong>{{ data.objects[i] }}</strong></td>
+                {% for score in expert.matrix[i] %}
+                <td style="text-align: center;">{{ score }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <div class="summary-title">Загальне ранжування об'єктів (За методом суми місць)</div>
+    <table class="summary-table" style="max-width: 600px; margin: 0 auto;">
+        <thead>
+            <tr>
+                <th>Підсумкове Місце</th>
+                <th>Об'єкт (Альтернатива)</th>
+                <th>Сума місць (від експертів)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for res in result.final_results %}
+            <tr class="{% if res.final_rank == 1 %}best-row{% endif %}">
+                <td style="text-align: center; font-weight: bold; font-size: 1.2rem;">{{ res.final_rank }}</td>
+                <td>{{ res.object }}</td>
+                <td style="text-align: center; font-weight: bold;">{{ res.sum_of_ranks }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary-box" style="margin-top: 2rem;">
+        <h3>Детальні розрахунки по об'єктам (по кожному експерту):</h3>
+        <p>Для кожного експерта формувався індивідуальний рейтинг: Загальний Score = Оцінка експерта * Вага параметра. Потім обчислювалась сума всіх зайнятих місць кожним об'єктом. Перемагає той, у кого підсумкова сума місць найменша.</p>
+        <ul class="steps-list" style="margin-top: 10px;">
+            {% for step in result.steps %}
+            <li>✓ {{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

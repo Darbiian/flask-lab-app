@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Система лабораторних</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Методи і моделі прийняття управлінських рішень</div>
+        <ul>
+            <li><a href="{{ url_for('index') }}">Головна</a></li>
+            <li><a href="{{ url_for('lab1.lab1') }}">Лабораторна 1</a></li>
+            <li><a href="{{ url_for('lab2.lab2') }}">Лабораторна 2</a></li>
+            <li><a href="{{ url_for('lab3.index') }}">Лабораторна 3</a></li>
+            <li><a href="{{ url_for('lab4.index') }}">Лабораторна 4</a></li>
+            <li><a href="{{ url_for('lab5.index') }}">Лабораторна 5</a></li>
+            <li><a href="{{ url_for('lab6.index') }}">Лабораторна 6</a></li>
+            <li><a href="{{ url_for('lab7.index') }}">Лабораторна 7</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        © 2026 | Методи і моделі прийняття управлінських рішень | Зінченко Максим
+    </footer>
+
+</body>
+
+</html>

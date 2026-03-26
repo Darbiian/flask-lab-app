@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card">
+        <h3>Лабораторна №2</h3>
+        <p>Критерії прийняття рішень в умовах невизначеності</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <label>Завантажити файл з варіантами:</label>
+            <input type="file" name="file">
+            <button type="submit" name="action" value="upload" class="btn">Завантажити</button>
+        </form>
+
+        <form method="POST">
+            <label>Оберіть варіант:</label>
+            <select name="variant" required>
+                <option value="">-- Оберіть варіант --</option>
+                {% for v in variants %}
+                <option value="{{ v }}" {% if selected_variant==v %}selected{% endif %}>
+                    {{ v }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Параметр α (Гурвіц):</label>
+            <input type="number" step="0.1" min="0" max="1" name="alpha" value="{{ alpha }}">
+
+            <button type="submit" name="action" value="calculate" class="btn">Обчислити</button>
+        </form>
+
+    </div>
+
+    {% if matrix and results %}
+    <div class="card">
+        <div class="summary-title">Таблиці 1. Таблиця з результатами</div>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">Можливі<br>альтернативні<br>рішення</th>
+                    <th colspan="{{ matrix[0]|length }}">Можливі стани<br>зовнішнього<br>середовища</th>
+                    <th colspan="5">Критерії</th>
+                </tr>
+                <tr>
+                    {% for i in range(matrix[0]|length) %}
+                    <th>{{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] }}</th>
+                    {% endfor %}
+                    <th>Вальда<br>(max-min)</th>
+                    <th>Гурвіца</th>
+                    <th>Лапласа</th>
+                    <th>Севіджа-<br>Нігана</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in matrix %}
+                {% set row_index = loop.index0 %}
+                <tr>
+                    <td>K{{ loop.index }}</td>
+                    {% for cell in row %}
+                    <td>{{ cell }}</td>
+                    {% endfor %}
+                    <td>{% if results.get('wald') %}{{ "%.2f"|format(results['wald']['values'][row_index]) }}{% endif %}
+                    </td>
+                    <td>{% if results.get('hurwicz') %}{{ "%.2f"|format(results['hurwicz']['values'][row_index]) }}{%
+                        endif %}</td>
+                    <td>{% if results.get('laplace') %}{{ "%.2f"|format(results['laplace']['values'][row_index]) }}{%
+                        endif %}</td>
+                    <td>{% if results.get('savage') %}{{ "%.2f"|format(results['savage']['values'][row_index]) }}{%
+                        endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif matrix %}
+    <div class="card">
+        <h3>Матриця варіанту {{ selected_variant }}</h3>
+
+        <table class="matrix-table">
+            {% for row in matrix %}
+            <tr>
+                {% for cell in row %}
+                <td>{{ cell }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    {% if results %}
+    {% for key, result in results.items() %}
+    <div class="card">
+        <h3>{{ result.criterion }}</h3>
+
+        <table>
+            <tr>
+                <th>Стратегія</th>
+                <th>Значення</th>
+            </tr>
+
+            {% for value in result["values"] %}
+            <tr>
+                <td>K{{ loop.index }}</td>
+                <td {% if loop.index==result.best_strategy %}class="yes" {% endif %}>
+                    {{ "%.2f"|format(value) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="optimal-strategy">
+            Оптимальна стратегія: <span>K{{ result.best_strategy }}</span>
+        </div>
+
+        <h4 class="steps-header">Покрокові обчислення:</h4>
+        <ul class="steps-list">
+            {% for step in result.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+    {% endfor %}
+    {% endif %}
+
+</div>
+
+{% endblock %}

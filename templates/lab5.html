@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Лабораторна робота №5</h2>
+<h3>Прийняття колективних рішень (Методи Кондорсе та Борда)</h3>
+
+<div class="card">
+    <h4>Завантаження даних (lab5.txt)</h4>
+    <form action="{{ url_for('lab5.upload') }}" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="file" accept=".txt" required>
+        <button type="submit" class="btn">Завантажити та розпарсити</button>
+    </form>
+</div>
+
+{% if variants %}
+<div class="card">
+    <h4>Вибір варіанту</h4>
+    <form method="post" action="{{ url_for('lab5.index') }}" class="variant-form">
+        <label for="variant">Оберіть варіант:</label>
+        <select name="variant" id="variant" required>
+            <option value="" disabled {% if not selected_variant %}selected{% endif %}>-- Виберіть варіант --</option>
+            {% for v in variants %}
+            <option value="{{ v }}" {% if selected_variant==v %}selected{% endif %}>Варіант {{ v }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Застосувати</button>
+    </form>
+</div>
+{% endif %}
+
+{% if matrix %}
+<div class="card">
+    <h4>Вхідні дані (Варіант {{ selected_variant }})</h4>
+    <table class="summary-table" style="width: auto; margin: 0 auto;">
+        <thead>
+            <tr>
+                <th>Кількість виборців</th>
+                <th>Ранжирування (від кращого до гіршого)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in matrix %}
+            <tr>
+                <td style="text-align: center;">{{ item.votes }}</td>
+                <td>{{ " &rarr; ".join(item.ranking)|safe }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <div class="summary-title">Зведена таблиця результатів</div>
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th>Метод голосування</th>
+                <th>Переможець / Результат</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="best-row">
+                <td>Оптимальний вибір за методом Кондорсе</td>
+                <td><strong>Кандидат {{ result.condorcet.winner }}</strong></td>
+            </tr>
+            <tr class="best-row">
+                <td>Оптимальний вибір за методом Борда</td>
+                <td><strong>Кандидат(и) {{ result.borda.winner }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="summary-box">
+        <h3>Детальні розрахунки: Метод Кондорсе</h3>
+        <p>Кандидати порівнюються попарно. Перемагає той, хто виграє у більшості попарних порівнянь.</p>
+        <ul class="steps-list">
+            {% for step in result.condorcet.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="summary-box">
+        <h3>Детальні розрахунки: Метод Борда</h3>
+        <p>Кандидат на 1-му місці отримує балів за кількістю кандидатів (напр. 3), на останньому - 1. Далі ці бали
+            множаться на кількість виборців.</p>
+        <ul class="steps-list">
+            {% for step in result.borda.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
